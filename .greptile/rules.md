@@ -119,3 +119,22 @@ snapshot_download(repo_id, token=os.environ["HF_TOKEN"])
 **Why:** these files get copied into public examples, shared with other customers and indexed by tools. Customer identity and data should stay in systems built to hold it.
 
 **Good:** neutral placeholders (`acme`, `customer-a`, `<org_id>`) and synthetic or openly licensed test audio. Do not flag code paths that deliberately encode a customer label by design (for example private artifact naming that hashes the identifier); ask only that tests and docs for them use a placeholder.
+
+## 7. Decode caller-supplied media with a pinned format and no network protocols
+
+**Flag:** server-side code (for example a Truss `model.py`; client scripts that only send audio to a deployed model are not a finding) that hands caller-supplied bytes, files or URLs to ffmpeg or a libav-backed library (an `ffmpeg`/`ffprobe` subprocess, PyAV `av.open`, torchaudio, torchcodec, pydub, librosa via audioread) without both:
+- a pinned input format (`-f wav` before `-i`, `av.open(..., format="wav")`) or a `format_whitelist` limited to real audio/video containers, with no `hls`, `applehttp`, `concat`, `playlist`, `image2`, `tee` or similar demuxers, and
+- a protocol allowlist (`-protocol_whitelist pipe` or `file,pipe`, or the same in PyAV `options`).
+
+Also flag a fallback that retries a failed decode with a looser decoder or probe; no magic-byte and minimum-size check before decoding; text inputs (`#EXTM3U`, `ffconcat`) that can reach the decoder; and `-safe 0`, `-allowed_extensions ALL`, or a `-protocol_whitelist` containing `http`, `https`, `tcp`, `tls`, `crypto`, `data`, `subfile` or `concat` on caller input.
+
+**Why:** with no input format, ffmpeg probes the payload. A small "audio" file that is really a playlist makes ffmpeg or libav open it and fetch every URL inside, including internal and cloud metadata addresses. The URL guard in rule 3 does not cover these fetches, because they happen inside the decoder.
+
+```python
+# Bad
+subprocess.run(["ffmpeg", "-i", "pipe:0", ...], input=audio_bytes)
+container = av.open(io.BytesIO(audio_bytes))
+# Good
+subprocess.run(["ffmpeg", "-protocol_whitelist", "pipe", "-f", fmt, "-i", "pipe:0", ...], input=audio_bytes)
+container = av.open(io.BytesIO(audio_bytes), format=fmt, options={"protocol_whitelist": "pipe"})
+```
