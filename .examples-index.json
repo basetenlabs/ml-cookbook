@@ -127,6 +127,10 @@
     "qwen3.6-35b-msswift": {
       "path": "training-jobs/examples/qwen3.6-35b-msswift/training"
     },
+    "voxcpm2-flowtts-grpo": {
+      "path": "training-jobs/recipes/rl/tts_flow_grpo/voxcpm2-lora",
+      "description": "FlowTTS-GRPO: multi-reward online RL for VoxCPM2's flow-matching head"
+    },
     "whisper-checkpoint-import": {
       "path": "training-jobs/examples/whisper-checkpoint-import",
       "description": "Import a Hugging Face Whisper checkpoint and deploy through Training"
