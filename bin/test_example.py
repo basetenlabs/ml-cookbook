@@ -238,7 +238,7 @@ def submit_job(
     project_name: str,
     remote: str = "baseten",
     accelerator: str | None = None,
-    spot: bool = False,
+    availability_model: str = "standard",
 ) -> dict:
     """Submit a training job with a custom project name."""
     from truss.base.truss_config import AcceleratorSpec
@@ -252,9 +252,8 @@ def submit_job(
         project.job.compute.accelerator = AcceleratorSpec.model_validate(accelerator)
         print(f"  Accelerator overridden to: {project.job.compute.accelerator}")
 
-    if spot:
-        project.job.compute.availability_model = definitions.AvailabilityModel.SPOT
-        print("  Availability model: spot")
+    project.job.compute.availability_model = definitions.AvailabilityModel(availability_model)
+    print(f"  Availability model: {project.job.compute.availability_model.value}")
 
     # Override the project name with our smoke-test-prefixed name
     custom_project = definitions.TrainingProject(
@@ -758,9 +757,10 @@ def main():
         help="Override accelerator type and count (e.g., H200, H200:8)",
     )
     parser.add_argument(
-        "--spot",
-        action="store_true",
-        help="Run the job on spot capacity, which can be preempted",
+        "--availability-model",
+        choices=["standard", "spot"],
+        default="standard",
+        help="Capacity to run the job on; spot jobs can be preempted (default: standard)",
     )
     parser.add_argument(
         "--remote",
@@ -824,7 +824,7 @@ def main():
             project_name,
             remote=args.remote,
             accelerator=args.accelerator,
-            spot=args.spot,
+            availability_model=args.availability_model,
         )
         project_id = result["training_project"]["id"]
         job_id = result["training_job"]["id"]

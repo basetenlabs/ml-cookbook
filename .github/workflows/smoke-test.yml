@@ -35,7 +35,7 @@ jobs:
             name: qwen3-0.6b-axolotl-h100
           - accelerator: H200
             deploy-and-infer: true
-            spot: true
+            availability-model: spot
             name: qwen3-0.6b-axolotl-h200
     steps:
       - uses: chainguard-actions/actions-checkout@31bbccf724702f8a0dc7a3ed7db8fcca2066babc # v4.4.0
@@ -60,7 +60,7 @@ jobs:
             --check-checkpoints \
             --accelerator ${{ matrix.accelerator }} \
             ${{ matrix.deploy-and-infer && '--deploy-and-infer' || '' }} \
-            ${{ matrix.spot && '--spot' || '' }} \
+            --availability-model ${{ matrix.availability-model || 'standard' }} \
             --deploy-timeout 3600 \
             --project smoke-test-${{ matrix.accelerator }}-${{ github.run_id }} \
             --remote smoke-tests \
