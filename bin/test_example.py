@@ -252,8 +252,6 @@ def submit_job(
         project.job.compute.accelerator = AcceleratorSpec.model_validate(accelerator)
         print(f"  Accelerator overridden to: {project.job.compute.accelerator}")
 
-    # A cache-enabled job is pinned to the cluster holding the team's cache, so a full
-    # cluster fails admission even when another cluster has room.
     if disable_cache:
         project.job.runtime.cache_config = definitions.CacheConfig(enabled=False)
         print("  Cache disabled")
@@ -762,7 +760,7 @@ def main():
     parser.add_argument(
         "--no-cache",
         action="store_true",
-        help="Disable the training cache so the job can be placed on any cluster",
+        help="Disable the training cache",
     )
     parser.add_argument(
         "--remote",
