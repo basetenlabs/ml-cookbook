@@ -6,6 +6,6 @@ readme = "README.md"
 requires-python = ">=3.12.2"
 dependencies = [
     "certifi>=2026.10.19",
-    "truss==0.18.16",
+    "truss==0.18.50",
     "requests>=2.28",
 ]
