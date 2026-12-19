@@ -59,6 +59,7 @@ jobs:
             --check-checkpoints \
             --accelerator ${{ matrix.accelerator }} \
             ${{ matrix.deploy-and-infer && '--deploy-and-infer' || '' }} \
+            --no-cache \
             --deploy-timeout 3600 \
             --project smoke-test-${{ matrix.accelerator }}-${{ github.run_id }} \
             --remote smoke-tests \
