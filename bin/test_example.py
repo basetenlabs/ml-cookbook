@@ -238,6 +238,7 @@ def submit_job(
     project_name: str,
     remote: str = "baseten",
     accelerator: str | None = None,
+    availability_model: str = "standard",
 ) -> dict:
     """Submit a training job with a custom project name."""
     from truss.base.truss_config import AcceleratorSpec
@@ -250,6 +251,9 @@ def submit_job(
     if accelerator:
         project.job.compute.accelerator = AcceleratorSpec.model_validate(accelerator)
         print(f"  Accelerator overridden to: {project.job.compute.accelerator}")
+
+    project.job.compute.availability_model = definitions.AvailabilityModel(availability_model)
+    print(f"  Availability model: {project.job.compute.availability_model.value}")
 
     # Override the project name with our smoke-test-prefixed name
     custom_project = definitions.TrainingProject(
@@ -753,6 +757,12 @@ def main():
         help="Override accelerator type and count (e.g., H200, H200:8)",
     )
     parser.add_argument(
+        "--availability-model",
+        choices=["standard", "spot"],
+        default="standard",
+        help="Capacity to run the job on; spot jobs can be preempted (default: standard)",
+    )
+    parser.add_argument(
         "--remote",
         default="smoke-tests",
         help="Truss remote name from .trussrc (default: smoke-tests)",
@@ -809,7 +819,13 @@ def main():
 
     try:
         # 1. Submit job (SDK — need structured IDs)
-        result = submit_job(config_path, project_name, remote=args.remote, accelerator=args.accelerator)
+        result = submit_job(
+            config_path,
+            project_name,
+            remote=args.remote,
+            accelerator=args.accelerator,
+            availability_model=args.availability_model,
+        )
         project_id = result["training_project"]["id"]
         job_id = result["training_job"]["id"]
         summary["project_id"] = project_id
