@@ -34,6 +34,22 @@ export BASETEN_API_KEY="your-api-key"
 uv sync
 ```
 
+If you copy a Tinker-shim recipe into another project, keep the dependency
+override from `pyproject.toml` and use a dedicated virtual environment. The
+`baseten-loops-tinker` and `tinker` distributions install overlapping Python
+package files. Installing both can leave mixed files in the `tinker` namespace.
+
+Check which distributions provide `tinker` in the environment before training.
+This command only reads installed package metadata.
+
+```bash
+uv run --no-sync python -c 'from importlib.metadata import packages_distributions; print(packages_distributions().get("tinker", []))'
+```
+
+The Tinker-shim environment should show `['baseten-loops-tinker']`. If both
+names appear, create a fresh virtual environment with the dependency override
+before running a recipe.
+
 ## Run
 
 ```bash
