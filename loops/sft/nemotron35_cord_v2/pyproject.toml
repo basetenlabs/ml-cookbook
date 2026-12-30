@@ -12,7 +12,7 @@ dependencies = [
     "jinja2==3.1.6",
     "numpy==2.5.4",
     "huggingface-hub>=1,<2",
-    "pyarrow>=20,<25",
+    "pyarrow>=20,<27",
     "wandb==0.30.0",
     "matplotlib>=3.9,<4",
 ]
